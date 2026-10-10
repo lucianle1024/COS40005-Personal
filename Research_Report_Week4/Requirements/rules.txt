@@ -1,0 +1,6 @@
+1. We will plan the report throughoutly before writing it, we will go and analyze step by step rather than writing the entire report in one go.
+2. The report will be written in LaTeX.
+3. Make sure to read and follow all the provided resources (formats/templates, rubrics, etc.).
+4. Valid/legit. peer reviewed sources/references must be used, any sources/references that is not valid or legit (like the ones from places like Axirv) is strictly prohibited.
+5. The report should be around 1600 words but if there's anything that needs to be included in the report we can go higher than that but no more than 2000 words.
+6. Do not use any em dash (—) unless specifcally required by the templates.
