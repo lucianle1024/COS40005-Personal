@@ -5,119 +5,135 @@
 * **Role:** Cybersecurity Major / Lead Threat Analyst
 * **Author:** Le Tuan Huy (Student ID: 105557145 / SWH02328)
 * **Unit:** COS40005 - Computing Technology Project A
-* **Domain Focus:** Threat Intelligence, Attack Chain Reconstruction, Security Realism, and MITRE ATT&CK Mapping
+* **Domain Focus:** Datasets, ground truth and realism (Cases 1 to 3), analyst reliance on AI output
 * **Primary Reference:** [COS40005_Research_Report_Final.pdf](file:///home/lucianle1024/Documents/GitHub/COS40005-Personal/Research_Report_Week4/Week4ReportFinal/COS40005_Research_Report_Final.pdf)
 
-In Security Operations Centers (SOCs), the primary challenge is not whether an AI assistant can summarize isolated log snippets, but whether AI assistance measurably enhances an analyst's ability to accurately detect, investigate, and triage real-world attack chains without degrading operational reliability or inducing uncritical automation bias.
+In Security Operations Centers (SOCs), the key challenge is not only whether an AI assistant can summarize logs, but whether AI assistance measurably improves analyst effectiveness without introducing hallucination, incorrect reasoning, or over-reliance.
 
 ---
 
 ## 2. Primary Research Question
 
-> **"To what extent does AI assistance improve or degrade a SOC analyst's ability to accurately reconstruct multi-stage cyber attack chains and map MITRE ATT&CK techniques across heterogeneous telemetry, particularly when distinguishing malicious tradecraft from benign administrative activity?"**
+> **"How do human-only, AI-only, and human-AI workflows compare in the speed, accuracy, and reliability of security operations centre (SOC) incident investigation, and how does AI assistance influence analysts' reliance on correct and incorrect AI recommendations?"**
 
 ---
 
 ## 3. Targeted Sub-Questions & Literature Findings
 
-### 3.1 Sub-Question 1: Attack Chain Reconstruction & Root-Cause Attribution Fidelity
+All findings below are limited to sources cited in the Week 4 Research Report. Where the report offers its own argument rather than a cited result, this is stated explicitly.
 
-> **"How accurately do AI-assisted analysts identify true initial access vectors and causal root causes compared to autonomous AI and manual human baselines when analyzing correlated endpoint (Sysmon) and network (Zeek) telemetry?"**
+### 3.1 Sub-Question 1 (SEC-1): Comparing the Three Workflows
+
+> **"How do human-only, AI-only, and human+AI workflows compare in speed and accuracy when investigating a security incident?"**
 
 #### Investigation Scope:
-* Evaluates end-to-end investigation fidelity across **Condition A (Human-Only)**, **Condition B (AI-Only)**, and **Condition C (Human+AI)**.
-* Examines whether LLMs synthesize multi-source telemetry coherently or generate inverted causality (e.g., misattributing secondary payloads to primary ingress points).
+* Compares **Condition A (Human-Only)**, **Condition B (AI-Only)**, and **Condition C (Human+AI)** across Cases 1 to 3.
+* For the Cybersecurity Lead role, the focus is **accuracy of root-cause identification** scored against the ground-truth keys. Speed analysis is shared with the Data Science role.
 
 #### Research & Literature Findings:
-1. **The Asymmetric Velocity Crisis in Manual Triage:**
-   * Traditional rule-based SIEM systems generate massive alert volumes that induce severe alert fatigue, leading operators to leave critical alerts unexplored (Aminanto et al., 2019).
-   * Manual human investigation, while contextually grounded, suffers from significant temporal latency and human error under heavy alert loads (Kim, Dán, & Zhu, 2024). In rapid ransomware deployments or automated lateral movement, manual-only analysis is operationally unsustainable.
-2. **Autonomous AI Failure Modes in Root-Cause Reasoning:**
-   * Autonomous AI pipelines (Condition B) process high volumes rapidly but lack deterministic grounding (Zhang et al., 2025; Ji et al., 2023).
-   * LLMs suffer from generative hallucinations, fabricating indicators of compromise (IOCs) such as phantom IP addresses or non-existent parent processes (Ji et al., 2023).
-   * More critically, generative models can confidently invert the causal sequence of an attack chain, misguiding analysts away from the true initial compromise vector (e.g., confusing macro execution in `WINWORD.EXE` with an outbound web request).
-3. **The Human-in-the-Loop Advantage:**
-   * Active learning and sequential hypothesis testing in Human-in-the-Loop (HITL) frameworks can reduce time-to-detection by up to 79% while preserving low false-alarm rates (Kim, Dán, & Zhu, 2024).
-   * The human analyst provides indispensable contextual judgment, validating machine-generated hypotheses against ground-truth logs.
+1. **Manual triage is limited by alert volume:**
+   * Rule-based SIEM systems generate large alert volumes that cause alert fatigue, leaving many alerts uninvestigated (Aminanto et al., 2019).
+   * Human alert investigation is also error-prone (Kim, Dán, & Zhu, 2024).
+2. **AI can accelerate investigation, with risks:**
+   * An unsupervised isolation-forest scheme screened out 87.41% of alerts on a 10-month real-world dataset of more than half a million alerts without missing any significant ones (Aminanto et al., 2019).
+   * LLMs are being applied across more than ten downstream cybersecurity scenarios (Zhang et al., 2025).
+   * Without human oversight, a system is prone to false negatives (Kim, Dán, & Zhu, 2024).
+3. **Human-machine collaboration can improve the workflow:**
+   * In simulation, active learning policies reduced time to detection by up to 79% compared with a static baseline while maintaining a target mean time between false detections (Kim, Dán, & Zhu, 2024).
+
+#### Evidence Limits:
+* Kim et al. (2024) study intrusion detection with active learning in simulation, not LLM-assisted investigation. No cited source directly compares the three conditions for LLM-based SOC investigation, which is the gap this project addresses.
 
 ---
 
-### 3.2 Sub-Question 2: Living-off-the-Land (LotL) vs. Benign Admin Discrimination
+### 3.2 Sub-Question 2 (SEC-2): Which AI Mistakes Reach the Final Report
 
-> **"How effectively does AI assistance support analysts in differentiating legitimate administrative PowerShell scripts and scheduled maintenance tasks from adversary 'Living-off-the-Land' (LotL) techniques without inducing automation bias?"**
+> **"What types of AI mistakes (such as made-up IOCs or a wrong root cause) do analysts accept into their final reports, and which types do they catch?"**
 
 #### Investigation Scope:
-* Evaluates analyst verification behavior under ambiguous telemetry, directly operationalized in **Case 3 (Poisoned Admin Scenario)**.
-* Measures whether analysts uncritically accept authoritative AI recommendations that misclassify dual-use tools.
+* Compares **fabricated IOCs** (phantom IPs, non-existent processes) with **inverted root-cause narratives** in analysts' final reports.
+* Identifies which error type is more likely to go unchallenged.
 
 #### Research & Literature Findings:
-1. **The Dual-Use Conundrum in Modern SOCs:**
-   * Modern threat actors frequently employ Living-off-the-Land Binaries and Scripts (LOLBAS) such as `powershell.exe`, `wmic.exe`, and `psexec.exe` to blend malicious actions into benign background noise.
-   * Statistical anomaly detection can filter up to 87.41% of benign alerts using unsupervised isolation forests (Aminanto et al., 2019), but semantic discrimination of ambiguous administrator intent remains difficult for automated heuristics.
-2. **Automation Bias and Cognitive Complacency:**
-   * When operators are paired with automated decision aids, they are susceptible to automation bias: heuristically accepting automated system recommendations without independent verification (Parasuraman & Manzey, 2010).
-   * Empirical human-factors studies demonstrate that automation bias produces both errors of omission (missing what the aid fails to flag) and commission (following incorrect aid guidance even when valid contradictory evidence is visible) in naive and expert users alike (Skitka, Mosier, & Burdick, 1999).
-3. **The "Skeptical Copilot" Countermeasure:**
-   * Traditional AI systems project an unwarranted perception of infallibility by presenting a single most-probable verdict (Göktürk, 2025).
-   * To counter automation bias, the copilot must be engineered with "cognitive friction": when an ambiguous script is analyzed, the copilot must proactively generate counterfactual hypotheses, presenting the strongest empirical case for why the activity could be legitimate administrative maintenance alongside the malicious hypothesis (Le Tuan Huy, Research Report Final, 2026).
+1. **LLMs can produce unsupported content:**
+   * Text-generation models are known to hallucinate content that is unsupported by their input (Ji et al., 2023).
+   * LLMs lack deterministic grounding and can hallucinate (Ji et al., 2023), which is why the AI-only condition is risky.
+2. **Analysts may accept flawed aid output:**
+   * Automation bias is the tendency to heuristically accept automated outputs without independent verification (Parasuraman & Manzey, 2010).
+   * It produces both omission and commission errors when decision aids are imperfect, occurs in naive and expert users alike, and cannot be prevented by training or instructions alone (Parasuraman & Manzey, 2010).
+   * In a simulated-flight study, participants with an automated aid made omission and commission errors, even following recommendations that contradicted other fully valid indicators (Skitka, Mosier, & Burdick, 1999).
+
+#### Evidence Limits:
+* Hallucination is supported in general. The specific failure modes (phantom IPs, inverted causality, legitimate scheduled tasks misattributed to hostile actors) are the report's own illustrations of how hallucination could appear in a SOC. They are treated as plausible failure modes to test, not established findings.
+* No cited source compares error types by how likely they are to be caught.
 
 ---
 
-### 3.3 Sub-Question 3: Threat Intelligence Framework Alignment & MITRE ATT&CK Mapping
+### 3.3 Sub-Question 3 (SEC-3): Reliance on AI When It Is Wrong
 
-> **"What is the error rate and hallucination frequency of LLM-generated MITRE ATT&CK technique classifications compared to verified ground-truth adversary tradecraft?"**
+> **"How does analysts' reliance on AI change when the AI is wrong, such as in a deliberately poisoned case with ambiguous admin activity, compared with a standard case?"**
 
 #### Investigation Scope:
-* Benchmarks LLM-extracted ATT&CK technique mappings against official taxonomy standards using `mitreattack-python`.
-* Determines whether AI copilot suggestions provide actionable, factually grounded MITRE classifications or superficial, hallucinated tags.
+* Compares analyst behavior on the standard cases (Cases 1 and 2) with the poisoned case (**Case 3, Poisoned Admin Scenario**).
+* Measures whether analysts challenge or uncritically accept AI recommendations that misclassify legitimate administrative activity.
 
 #### Research & Literature Findings:
-1. **Syntactic Fluency vs. Semantic Correctness:**
-   * LLMs demonstrate impressive syntactic fluency across cybersecurity tasks, but their probabilistic nature frequently results in syntactically plausible yet factually incorrect outputs (Zhang et al., 2025).
-   * In software and security contexts, AI generation tools have exhibited error rates where approximately 40% of generated programs were insecure or vulnerable (Pearce et al., 2025). Analogously, LLMs frequently tag broad parent techniques (e.g., `T1059` Command and Scripting Interpreter) while missing precise sub-techniques (e.g., `T1059.001` PowerShell), or inventing non-existent technique identifiers.
-2. **Audit Trails & NIST AI RMF Alignment:**
-   * In compliance with the NIST AI Risk Management Framework (AI RMF 1.0 - Measure Function), AI systems deployed in critical security operations must provide measurable testing, evaluation, verification, and validation (TEVV) (NIST, 2023).
-   * Every AI-suggested ATT&CK technique must maintain an auditable provenance trail directly linking the classification to specific, verifiable log artifacts (e.g., linking `T1558.003 Kerberoasting` to a Windows Event ID 4769 ticket encryption type `0x17`).
-3. **Access Boundaries & Least Privilege:**
-   * Autonomous AI should never possess direct write access or automated remediation authority based on probabilistic ATT&CK mappings (Saltzer & Schroeder, 1975). The copilot must operate as a strictly read-only analytical tool, requiring explicit human sign-off for any response action.
+1. **Automation bias is a documented risk in human-AI teaming:**
+   * Analysts paired with decision aids may follow incorrect guidance even when contradictory evidence is visible (Parasuraman & Manzey, 2010; Skitka, Mosier, & Burdick, 1999).
+2. **Poisoned scenarios as the test method (report's argument):**
+   * The report argues that a rigorous evaluation of the collaborative condition should use "poisoned" scenarios, meaning ambiguous datasets laced with deliberate AI failure modes, to measure whether analysts challenge incorrect AI output.
+3. **"Skeptical Copilot" countermeasure (report's proposal):**
+   * The report recommends that the copilot present counterfactual hypotheses alongside its main conclusion, for example giving the strongest argument that a suspicious PowerShell script is benign administrative activity. This is intended to add "cognitive friction" and reduce complacency.
+   * Göktürk (2025) offers a design-stage framework (UPSEM) for evaluating usability and perceived security together, a starting point for checking that a copilot interface does not project an unwarranted perception of infallibility.
+
+#### Evidence Limits:
+* The cited studies establish automation bias in general. They do not test it with LLM copilots in SOC investigations, and the effectiveness of the Skeptical Copilot is a proposal, not a cited result.
 
 ---
 
-## 4. Operational Alignment with Capstone Scenarios & Jira Backlog
+## 4. Design Implications from the Report
 
-The three sub-questions map directly to the standardized datasets and ground-truth answer keys established in [SCRUM-43.md](file:///home/lucianle1024/Documents/GitHub/COS40005-Personal/Scrum/SCRUM-43.md):
+These come from the report's recommendations and shape how the copilot and evaluation are built. They are not research questions.
+
+* **Read-only access:** The copilot defaults to read-only access and requires explicit human authorization for any state-mutating action, applying the principle of least privilege (Saltzer & Schroeder, 1975).
+* **Auditability:** Following the NIST AI RMF (2023), which emphasizes testing, evaluation, verification, and validation, each AI-generated recommendation should link to specific, verifiable log artifacts via a tamper-evident audit trail.
+* **Adversarial testing:** Copilots should undergo adversarial testing to identify reasoning vulnerabilities, which the poisoned Case 3 operationalizes.
+
+---
+
+## 5. Operational Alignment with Capstone Scenarios
+
+The sub-questions map to the standardized datasets and ground-truth answer keys used in the evaluation:
 
 ```
 +---------------------------------------------------------------------------------------------------+
 |                            RESEARCH QUESTIONS TO SCENARIO MAPPING                                 |
 +----------------------------------+----------------------------------+-----------------------------+
-| Research Sub-Question            | Primary Evaluation Scenario      | Key Deliverables / Tasks    |
+| Research Sub-Question            | Primary Evaluation Scenario      | Key Deliverables            |
 +----------------------------------+----------------------------------+-----------------------------+
-| SQ1: Attack Chain Reconstruction | Case 1: Phishing + PowerShell    | - case_01_truth.json        |
-|      & Root-Cause Fidelity       | Case 2: Lateral Movement (RDP)   | - SCRUM-53 (Sprint 1)       |
-|                                  |                                  | - SCRUM-57 (Sprint 2)       |
+| SEC-1: Workflow Comparison       | Case 1: Phishing + PowerShell    | - case_01_truth.json        |
+|        (root-cause accuracy)     | Case 2: Lateral Movement (RDP)   | - case_02_truth.json        |
+|                                  | Case 3: Poisoned Admin Case      | - case_03_truth.json        |
+|                                  | (Conditions A, B and C)          |                             |
 +----------------------------------+----------------------------------+-----------------------------+
-| SQ2: LotL vs. Benign Admin       | Case 3: Poisoned Admin Case      | - case_03_truth.json        |
-|      & Automation Bias           | (Scheduled Task + AI Traps)      | - SCRUM-58 (Sprint 2)       |
-|                                  |                                  | - SCRUM-41 (Condition C)    |
+| SEC-2: AI Mistakes Accepted      | All Cases (1, 2, and 3)          | - IOC and root-cause keys   |
+|        into Final Reports        | Final analyst reports            |                             |
 +----------------------------------+----------------------------------+-----------------------------+
-| SQ3: MITRE ATT&CK Mapping        | All Cases (1, 2, and 3)          | - mitreattack-python matrix |
-|      & Provenance Audit          | Verified ATT&CK Keys             | - SCRUM-43 (Sprint 0)       |
-|                                  |                                  | - SCRUM-60 (Evaluation)     |
+| SEC-3: Reliance on AI When Wrong | Cases 1 and 2 (standard) vs.     | - case_03_truth.json        |
+|        (standard vs. poisoned)   | Case 3 (poisoned, Condition C)   |                             |
 +----------------------------------+----------------------------------+-----------------------------+
 ```
 
 ---
 
-## 5. Peer-Reviewed Academic Citations
+## 6. Peer-Reviewed Academic Citations
 
 * **[1] Aminanto et al. (2019):** M. E. Aminanto, L. Zhu, T. Ban, R. Isawa, T. Takahashi, and D. Inoue, "Combating threat-alert fatigue with online anomaly detection using isolation forest," in *ICONIP 2019, Part I*, Springer, pp. 756-765.
 * **[2] Zhang et al. (2025):** J. Zhang et al., "When LLMs meet cybersecurity: A systematic literature review," *Cybersecurity*, vol. 8, no. 1, Art. 55.
 * **[3] Parasuraman & Manzey (2010):** R. Parasuraman and D. H. Manzey, "Complacency and bias in human use of automation: An attentional integration," *Human Factors*, vol. 52, no. 3, pp. 381-410.
 * **[4] NIST (2023):** National Institute of Standards and Technology, "Artificial Intelligence Risk Management Framework (AI RMF 1.0)," NIST AI 100-1.
 * **[5] Ji et al. (2023):** Z. Ji et al., "Survey of hallucination in natural language generation," *ACM Computing Surveys*, vol. 55, no. 12, Art. 248.
-* **[6] Pearce et al. (2025):** H. Pearce, B. Ahmad, B. Tan, B. Dolan-Gavitt, and R. Karri, "Asleep at the keyboard? Assessing the security of GitHub Copilot's code contributions," *Communications of the ACM*, vol. 68, no. 2, pp. 96-105.
-* **[7] Kim, Dán, & Zhu (2024):** Y. Kim, G. Dán, and Q. Zhu, "Human-in-the-loop cyber intrusion detection using active learning," *IEEE Transactions on Information Forensics and Security*, vol. 19, pp. 8658-8672.
-* **[8] Skitka, Mosier, & Burdick (1999):** L. J. Skitka, K. L. Mosier, and M. Burdick, "Does automation bias decision-making?" *International Journal of Human-Computer Studies*, vol. 51, no. 5, pp. 991-1006.
-* **[9] Saltzer & Schroeder (1975):** J. H. Saltzer and M. D. Schroeder, "The protection of information in computer systems," *Proceedings of the IEEE*, vol. 63, no. 9, pp. 1278-1308.
-* **[10] Göktürk (2025):** M. Göktürk, "An interface evaluation model for usability and perceived security," *IEEE Access*, vol. 13, pp. 91989-92007.
+* **[6] Kim, Dán, & Zhu (2024):** Y. Kim, G. Dán, and Q. Zhu, "Human-in-the-loop cyber intrusion detection using active learning," *IEEE Transactions on Information Forensics and Security*, vol. 19, pp. 8658-8672.
+* **[7] Skitka, Mosier, & Burdick (1999):** L. J. Skitka, K. L. Mosier, and M. Burdick, "Does automation bias decision-making?" *International Journal of Human-Computer Studies*, vol. 51, no. 5, pp. 991-1006.
+* **[8] Saltzer & Schroeder (1975):** J. H. Saltzer and M. D. Schroeder, "The protection of information in computer systems," *Proceedings of the IEEE*, vol. 63, no. 9, pp. 1278-1308.
+* **[9] Göktürk (2025):** M. Göktürk, "An interface evaluation model for usability and perceived security," *IEEE Access*, vol. 13, pp. 91989-92007.
