@@ -118,33 +118,6 @@ Low sampling temperature, strict JSON schema validation, fixed prompt templates 
 | Statistics | `scipy`, `statsmodels` | t-tests, ANOVA |
 | Visualization | `seaborn`, `matplotlib` | Box plots, error-rate and duration charts |
 
-### 6.3 Suggested repository layout
-
-```text
-cyber-incident-eval/
-├── README.md
-├── docker-compose.yml          # optional
-├── frontend/                   # React app
-│   └── src/
-│       ├── components/         # EvidenceViewer, CopilotDrawer, ActionToggle,
-│       │                       # IncidentReportForm, TimerBanner
-│       ├── views/              # OnboardingView, WorkbenchView, PostSurveyView
-│       └── services/           # api.js, telemetry.js
-├── backend/                    # FastAPI app
-│   ├── main.py
-│   ├── core/                   # config.py, database.py
-│   ├── api/                    # routes_scenarios, routes_copilot, routes_telemetry
-│   ├── schemas/                # copilot, reports, telemetry (Pydantic)
-│   └── services/               # llm_service, prompt_templates, scenario_loader
-├── data/
-│   ├── scenarios/              # case_01_phishing, case_02_lateral_movement,
-│   │                           # case_03_poisoned_admin
-│   └── ground_truth/           # case_0X_truth.json
-├── evaluation/                 # run_ai_only_trials.py, calculate_metrics.py,
-│                               # stats_analysis.py, generate_plots.py
-└── storage/                    # experiment_trials.db
-```
-
 ## 7. Evaluation Plan
 
 ### 7.1 Metrics
